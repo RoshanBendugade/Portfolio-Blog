@@ -1,28 +1,26 @@
-
 package com.roshan.portfolio.blog.Controller;
 
 import com.roshan.portfolio.blog.dto.response.ProjectResponse;
 import com.roshan.portfolio.blog.entity.Project;
 import com.roshan.portfolio.blog.Service.ProjectService;
 import com.roshan.portfolio.blog.mapper.ProjectMapper;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.data.domain.Sort;
-
-
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
 
-    private final ProjectService service;
+    private final ProjectService projectService;
 
-    public ProjectController(ProjectService service) {
-        this.service = service;
+    public ProjectController(ProjectService projectService) {
+        this.projectService = projectService;
     }
 
     @GetMapping
@@ -33,23 +31,21 @@ public class ProjectController {
                     direction = Sort.Direction.DESC
             ) Pageable pageable) {
 
-        return service.getAllProjects(pageable)
+        return projectService.getAllProjects(pageable)
                 .map(ProjectMapper::toResponse);
     }
 
     @PostMapping
-    public ProjectResponse createProject(
+    public ResponseEntity<ProjectResponse> createProject(
             @RequestBody Project project) {
 
-        Project savedProject = service.saveProject(project);
+        ProjectResponse response = ProjectMapper.toResponse(
+                projectService.saveProject(project)
+        );
 
-        return ProjectMapper.toResponse(savedProject);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteProject(@PathVariable Long id) {
-
-        service.deleteProject(id);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     @PutMapping("/{id}")
@@ -57,8 +53,16 @@ public class ProjectController {
             @PathVariable Long id,
             @RequestBody Project project) {
 
-        Project updatedProject = service.updateProject(id, project);
+        return ProjectMapper.toResponse(
+                projectService.updateProject(id, project)
+        );
+    }
 
-        return ProjectMapper.toResponse(updatedProject);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProject(
+            @PathVariable Long id) {
+
+        projectService.deleteProject(id);
+        return ResponseEntity.noContent().build();
     }
 }

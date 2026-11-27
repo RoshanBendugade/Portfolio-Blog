@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,9 +27,13 @@ public class AuthController {
 
     public record LoginRequest(
             @NotBlank @Email String email,
-            @NotBlank String password) {}
+            @NotBlank String password
+    ) {}
 
-    public record LoginResponse(String token, String tokenType) {}
+    public record LoginResponse(
+            String token,
+            String tokenType
+    ) {}
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
@@ -48,8 +52,10 @@ public class AuthController {
             return ResponseEntity.ok(
                     new LoginResponse(token, "Bearer")
             );
-        } catch (BadCredentialsException exception) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+
+        } catch (AuthenticationException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
                     .body("Invalid email or password");
         }
     }

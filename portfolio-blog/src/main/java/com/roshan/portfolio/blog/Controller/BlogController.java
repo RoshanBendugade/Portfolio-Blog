@@ -4,15 +4,14 @@ import com.roshan.portfolio.blog.Service.BlogService;
 import com.roshan.portfolio.blog.entity.Blog;
 import com.roshan.portfolio.blog.dto.response.BlogResponse;
 import com.roshan.portfolio.blog.mapper.BlogMapper;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.data.domain.Sort;
-
-
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/blogs")
@@ -38,22 +37,22 @@ public class BlogController {
 
     @GetMapping("/{id}")
     public BlogResponse getBlogById(@PathVariable Long id) {
-
-        return BlogMapper.toResponse(blogService.getBlogById(id));
+        return BlogMapper.toResponse(
+                blogService.getBlogById(id)
+        );
     }
 
     @PostMapping
-    public BlogResponse createBlog(@RequestBody Blog blog) {
+    public ResponseEntity<BlogResponse> createBlog(
+            @RequestBody Blog blog) {
 
-        Blog savedBlog = blogService.saveBlog(blog);
+        BlogResponse response = BlogMapper.toResponse(
+                blogService.saveBlog(blog)
+        );
 
-        return BlogMapper.toResponse(savedBlog);
-    }
-
-    @DeleteMapping("/{id}")
-    public void deleteBlog(@PathVariable Long id) {
-
-        blogService.deleteBlog(id);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
     @PutMapping("/{id}")
@@ -61,8 +60,16 @@ public class BlogController {
             @PathVariable Long id,
             @RequestBody Blog blog) {
 
-        Blog updatedBlog = blogService.updateBlog(id, blog);
+        return BlogMapper.toResponse(
+                blogService.updateBlog(id, blog)
+        );
+    }
 
-        return BlogMapper.toResponse(updatedBlog);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBlog(
+            @PathVariable Long id) {
+
+        blogService.deleteBlog(id);
+        return ResponseEntity.noContent().build();
     }
 }
